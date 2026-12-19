@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Free UK money calculators: investment growth, 2026/27 take-home pay, and pension pot illustrations. General information only, not financial advice.">
+<title>Money Calculators — free UK investment, take-home pay & pension calculators</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--card:#131c2e;--line:#24314d;--txt:#eef2f8;--mut:#9fb0c7;--acc:#f5c518;--grn:#3ddc97}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:28px;margin:8px 0 4px}.sub{color:var(--mut);margin:0 0 18px;line-height:1.45}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{flex:1;min-width:100px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:16px}
+.tabs button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
+section{display:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+section.on{display:block}label{display:block;color:var(--mut);font-size:14px;margin:14px 0 6px}
+input{width:100%;padding:13px;font-size:18px;border-radius:10px;border:1px solid var(--line);background:#0b1220;color:var(--txt)}
+.out{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;line-height:1.7;font-size:17px}
+.big{font-size:30px;font-weight:800;color:var(--grn)}
+.note{color:var(--mut);font-size:13px;line-height:1.55;margin-top:16px}
+</style></head><body><main>
+<h1>Money Calculators</h1>
+<p class="sub">Free UK calculators — investment growth, take-home pay and pension in one place. No sign-up, nothing saved.</p>
+<div class="tabs">
+<button data-t="inv" class="on">Investment</button>
+<button data-t="tax">Take-home pay</button>
+<button data-t="pen">Pension</button>
+</div>
+
+<section id="inv" class="on">
+<label>Starting amount (£)</label><input id="i0" type="number" value="1000" min="0">
+<label>Monthly contribution (£)</label><input id="im" type="number" value="200" min="0">
+<label>Years</label><input id="iy" type="number" value="10" min="0" max="60">
+<label>Assumed yearly growth (%)</label><input id="ig" type="number" value="7" step="0.1">
+<div class="out" id="io"></div>
+<p class="note">Illustration only. Growth is assumed, not guaranteed; investments can fall as well as rise. Fees, tax and inflation are not included.</p>
+</section>
+
+<section id="tax">
+<label>Yearly salary (£)</label><input id="ts" type="number" value="35000" min="0">
+<div class="out" id="to"></div>
+<p class="note">2026/27, England, Wales &amp; Northern Ireland. Standard personal allowance £12,570 (tapers above £100,000), income tax 20% / 40% / 45%, employee National Insurance 8% then 2%. No pension, student loan or other deductions. Estimate only — check GOV.UK / HMRC for your own position.</p>
+</section>
+
+<section id="pen">
+<label>Current pension pot (£)</label><input id="p0" type="number" value="25000" min="0">
+<label>Monthly contribution, you + employer (£)</label><input id="pm" type="number" value="300" min="0">
+<label>Years until you plan to take it</label><input id="py" type="number" value="25" min="0" max="60">
+<label>Assumed yearly growth (%)</label><input id="pg" type="number" value="5" step="0.1">
+<div class="out" id="po"></div>
+<p class="note">Illustration only, before charges, tax and inflation. What you can take, and when, depends on pension rules and your scheme — this is not a forecast of income.</p>
+</section>
+
+<p class="note"><strong>Not financial advice.</strong> These calculators are general information and illustrations only. They do not recommend any product or course of action. For advice about your own situation, speak to a regulated financial adviser.</p>
+</main>
+<script>
+const £=n=>'£'+Math.round(n).toLocaleString('en-GB');
+const v=id=>parseFloat(document.getElementById(id).value)||0;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));});
+function grow(start,monthly,years,pct){
+ const r=Math.pow(1+pct/100,1/12)-1, n=Math.round(years*12);
+ let bal=start; for(let i=0;i<n;i++) bal=bal*(1+r)+monthly;
+ return {bal,paid:start+monthly*n};}
+function calc(){
+ let a=grow(v('i0'),v('im'),v('iy'),v('ig'));
+ io.innerHTML=`Could grow to<br><span class="big">${£(a.bal)}</span><br>You put in ${£(a.paid)} · growth ${£(a.bal-a.paid)}`;
+ let s=v('ts'), pa=s>100000?Math.max(0,12570-(s-100000)/2):12570;
+ let tax=0, bands=[[37700,.20],[87440,.40],[Infinity,.45]], left=Math.max(0,s-pa);
+ for(const [w,r] of bands){const t=Math.min(left,w);tax+=t*r;left-=t;if(left<=0)break;}
+ let ni=Math.max(0,Math.min(s,50270)-12570)*.08+Math.max(0,s-50270)*.02;
+ to.innerHTML=`Take-home about<br><span class="big">${£(s-tax-ni)} a year</span><br>${£((s-tax-ni)/12)} a month<br>Income tax ${£(tax)} · National Insurance ${£(ni)}`;
+ let p=grow(v('p0'),v('pm'),v('py'),v('pg'));
+ po.innerHTML=`Pot could reach<br><span class="big">${£(p.bal)}</span><br>Contributions in that time ${£(v('pm')*12*v('py'))} · growth ${£(p.bal-p.paid)}`;
+}
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));calc();
+</script></body></html>
