@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Free UK money calculators: investment growth, 2026/27 take-home pay, and pension pot illustrations. General information only, not financial advice.">
-<title>Money Calculators — free UK investment, take-home pay & pension calculators</title>
+<meta name="description" content="Free UK money calculators: investment growth, 2026/27 take-home pay, pension, savings rate and mortgage comparison. General information only, not financial advice.">
+<title>Money Calculators — free UK investment, take-home pay, pension, savings & mortgage calculators</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--card:#131c2e;--line:#24314d;--txt:#eef2f8;--mut:#9fb0c7;--acc:#f5c518;--grn:#3ddc97}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
@@ -19,11 +19,13 @@ input{width:100%;padding:13px;font-size:18px;border-radius:10px;border:1px solid
 .note{color:var(--mut);font-size:13px;line-height:1.55;margin-top:16px}
 </style></head><body><main>
 <h1>Money Calculators</h1>
-<p class="sub">Free UK calculators — investment growth, take-home pay and pension in one place. No sign-up, nothing saved.</p>
+<p class="sub">Free UK calculators — investment growth, take-home pay, pension, savings rate and mortgages in one place. No sign-up, nothing saved.</p>
 <div class="tabs">
 <button data-t="inv" class="on">Investment</button>
 <button data-t="tax">Take-home pay</button>
 <button data-t="pen">Pension</button>
+<button data-t="sav">Savings rate</button>
+<button data-t="mor">Mortgage</button>
 </div>
 
 <section id="inv" class="on">
@@ -50,10 +52,25 @@ input{width:100%;padding:13px;font-size:18px;border-radius:10px;border:1px solid
 <p class="note">Illustration only, before charges, tax and inflation. What you can take, and when, depends on pension rules and your scheme — this is not a forecast of income.</p>
 </section>
 
+<section id="sav">
+<label>Take-home pay each month (£)</label><input id="si" type="number" value="2400" min="0">
+<label>Saved or invested each month (£)</label><input id="ss" type="number" value="480" min="0">
+<div class="out" id="so"></div>
+<p class="note">Your savings rate is what you save divided by your take-home pay. A common rule of thumb is saving around 20% of take-home pay, but the right amount depends on your bills, debts and goals — it is not a target you must hit.</p>
+</section>
+
+<section id="mor">
+<label>Mortgage amount (£)</label><input id="ma" type="number" value="200000" min="0">
+<label>Interest rate (% a year)</label><input id="mr" type="number" value="4.5" step="0.01" min="0">
+<label>Term (years)</label><input id="my" type="number" value="25" min="1" max="50">
+<div class="out" id="mo"></div>
+<p class="note">Assumes the rate stays the same for the whole term, which it will not in real life. Interest-only leaves the full amount still owed at the end — you need a plan to repay it. Fees and overpayments are not included. A mortgage is a loan secured against your home; your home may be repossessed if you do not keep up repayments.</p>
+</section>
+
 <p class="note"><strong>Not financial advice.</strong> These calculators are general information and illustrations only. They do not recommend any product or course of action. For advice about your own situation, speak to a regulated financial adviser.</p>
 </main>
 <script>
-const £=n=>'£'+Math.round(n).toLocaleString('en-GB');
+const gbp=n=>'£'+Math.round(n).toLocaleString('en-GB');
 const v=id=>parseFloat(document.getElementById(id).value)||0;
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
@@ -64,14 +81,20 @@ function grow(start,monthly,years,pct){
  return {bal,paid:start+monthly*n};}
 function calc(){
  let a=grow(v('i0'),v('im'),v('iy'),v('ig'));
- io.innerHTML=`Could grow to<br><span class="big">${£(a.bal)}</span><br>You put in ${£(a.paid)} · growth ${£(a.bal-a.paid)}`;
+ io.innerHTML=`Could grow to<br><span class="big">${gbp(a.bal)}</span><br>You put in ${gbp(a.paid)} · growth ${gbp(a.bal-a.paid)}`;
  let s=v('ts'), pa=s>100000?Math.max(0,12570-(s-100000)/2):12570;
  let tax=0, bands=[[37700,.20],[87440,.40],[Infinity,.45]], left=Math.max(0,s-pa);
  for(const [w,r] of bands){const t=Math.min(left,w);tax+=t*r;left-=t;if(left<=0)break;}
  let ni=Math.max(0,Math.min(s,50270)-12570)*.08+Math.max(0,s-50270)*.02;
- to.innerHTML=`Take-home about<br><span class="big">${£(s-tax-ni)} a year</span><br>${£((s-tax-ni)/12)} a month<br>Income tax ${£(tax)} · National Insurance ${£(ni)}`;
+ to.innerHTML=`Take-home about<br><span class="big">${gbp(s-tax-ni)} a year</span><br>${gbp((s-tax-ni)/12)} a month<br>Income tax ${gbp(tax)} · National Insurance ${gbp(ni)}`;
  let p=grow(v('p0'),v('pm'),v('py'),v('pg'));
- po.innerHTML=`Pot could reach<br><span class="big">${£(p.bal)}</span><br>Contributions in that time ${£(v('pm')*12*v('py'))} · growth ${£(p.bal-p.paid)}`;
+ po.innerHTML=`Pot could reach<br><span class="big">${gbp(p.bal)}</span><br>Contributions in that time ${gbp(v('pm')*12*v('py'))} · growth ${gbp(p.bal-p.paid)}`;
+ let inc=v('si'), sav=v('ss'), rate=inc>0?sav/inc*100:0;
+ so.innerHTML=`Your savings rate<br><span class="big">${rate.toFixed(1)}%</span><br>${gbp(sav)} of ${gbp(inc)} take-home pay · ${gbp(sav*12)} a year<br>${rate>=20?'At or above the common 20% rule of thumb.':rate>=10?'Between 10% and 20% — a solid start for most people.':'Under 10% — even a small increase adds up over time.'}`;
+ let loan=v('ma'), mr=v('mr')/100/12, n=Math.max(1,Math.round(v('my')*12));
+ let repay=mr>0?loan*mr/(1-Math.pow(1+mr,-n)):loan/n;
+ let ionly=loan*mr;
+ mo.innerHTML=`Repayment mortgage<br><span class="big">${gbp(repay)} a month</span><br>Total paid ${gbp(repay*n)} · interest ${gbp(repay*n-loan)} · balance at end £0<br><br>Interest-only mortgage<br><span class="big">${gbp(ionly)} a month</span><br>Total paid ${gbp(ionly*n)} · interest ${gbp(ionly*n)} · balance at end ${gbp(loan)} still owed<br><br>Interest-only is ${gbp(repay-ionly)} a month cheaper, but costs ${gbp(ionly*n+loan-repay*n)} more overall once the loan itself is repaid.`;
 }
 document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));calc();
 </script></body></html>
